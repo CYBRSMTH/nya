@@ -1,11 +1,10 @@
-/*
-A Context is any number of JSON Objects that are passed in to the runtime to provide Nya with data during
-its run. Examples of data can include filepaths and configurations. The main caveat is that the data saved in a Context must be
-serializable. When the Context is built, it will be stored in an Arc<Mutex<>>, so the Nya Runtime provides
-get and set functions so that values in the Context can be accessed during the run. The
-rule of thumb is to save values to the Context when passing data between steps, and to pass Payloads
-into Actions when passing data between functions.
- */
+//! A Context is any number of JSON Objects that are passed in to the runtime to provide Nya with data during
+//! its run. Examples of data can include filepaths and configurations. The main caveat is that the data saved
+//! in a Context must be serializable, and every config must be a JSON Object. When the Runtime builds the Context,
+//! it will be stored in an Arc<Mutex<>>, so Nya provides get and set functions so that values in the Context can be accessed during the run.
+//! The rule of thumb is to save values to the Context when passing data between steps, and to pass Payloads
+//! into Actions when passing data between functions.
+
 use std::collections::HashMap;
 use serde_json::{Value, Map};
 use crate::errors::NyaError;

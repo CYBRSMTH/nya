@@ -1,8 +1,7 @@
-/*
-The Nya Runtime (or just Nya) is wrapper of Nya components with an API for leveraging Nya throughout the run.
-The purpose of the Runtime is to insulate Nya components and prevent them from having to be directly accessed,
-while still allowing Nya to be utilized at any point during the run. 
- */
+//! The Nya Runtime (or just Nya) is wrapper around Nya's components with an API for leveraging Nya throughout the run.
+//! The purpose of the Runtime is to insulate Nya components and prevent them from having to be directly accessed,
+//! while still allowing Nya to be utilized at any point during the run.
+
 use std::sync::Arc;
 use serde::Serialize;
 use serde_json::Value;
@@ -52,6 +51,7 @@ impl Nya {
     })
   }
 
+  /// Note: when running .execute(), only the first step will receive the initial payload.
   pub async fn execute(&self, initial_payload: Payload) -> Result<(), NyaError> {
     let mut payload = initial_payload;
     for step in self.internals.plan.steps.iter() {
