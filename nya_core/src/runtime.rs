@@ -1,4 +1,4 @@
-//! The Nya Runtime (or just Nya) is wrapper around Nya's components with an API for leveraging Nya throughout the run.
+//! The Nya Runtime (or just Nya) is a wrapper around Nya's components with an API for leveraging Nya throughout the run.
 //! The purpose of the Runtime is to insulate Nya components and prevent them from having to be directly accessed,
 //! while still allowing Nya to be utilized at any point during the run.
 

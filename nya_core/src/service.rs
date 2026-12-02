@@ -6,10 +6,11 @@ use std::sync::Arc;
 use futures::{future::BoxFuture, FutureExt};
 use crate::{payload::Payload, runtime::Nya};
 
-/// An Action is any async function that must receive two arguments: a clone of Nya and a Payload. Bundling
-/// the Actions with their event name in a tuple, and setting that in a Vec is the ServiceActions.
-/// The Nya Runtime needs to know about this collection in order to register and fire the Actions properly.
+/// An Action is any async function that must receive two arguments: a clone of Nya and a Payload.
 pub type Action = Arc<dyn Fn(Nya, Payload) -> BoxFuture<'static, ()> + Send + Sync>;
+
+/// Bundling the Actions with their event name in a tuple, and setting that in a Vec is the ServiceActions.
+/// The Nya Runtime needs to know about this collection in order to register and fire the Actions properly.
 pub type ServiceActions = Vec<(String, Action)>;
 
 /// Converts any async fn(Nya, Payload) into an Action by wrapping it in an Arc and boxing its Future
