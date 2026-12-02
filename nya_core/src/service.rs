@@ -1,11 +1,19 @@
+//! Services are conceptually a collection of functions that are linked to an event name. They're the main part of Nya that has to be initialized
+//! from outside and passed into the system. The base unit in a Service is an Action. The purpose of an Action is
+//! to run some code asynchronously.
+
 use std::sync::Arc;
 use futures::{future::BoxFuture, FutureExt};
 use crate::{payload::Payload, runtime::Nya};
 
-
+/// An Action is any async function that must receive two arguments: a clone of Nya and a Payload.
 pub type Action = Arc<dyn Fn(Nya, Payload) -> BoxFuture<'static, ()> + Send + Sync>;
+
+/// Bundling the Actions with their event name in a tuple, and setting that in a Vec is the ServiceActions.
+/// The Nya Runtime needs to know about this collection in order to register and fire the Actions properly.
 pub type ServiceActions = Vec<(String, Action)>;
 
+/// Converts any async fn(Nya, Payload) into an Action by wrapping it in an Arc and boxing its Future
 pub fn handle_action<F, Fut>(f: F) -> Action
 where
     F: Fn(Nya, Payload) -> Fut + Send + Sync + 'static,
