@@ -1,3 +1,9 @@
+/*
+Plans are a map (JSON object) that connect a command to an ordered list of events called "steps".
+The event names that are connected to Actions in your Service are the names that are listed in the "steps" array.
+This will allow the Nya Runtime to step through the list and fire actions sequentially. 
+*/
+
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use crate::context::NyaContext;

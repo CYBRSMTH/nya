@@ -1,3 +1,8 @@
+/* 
+The Event Bus is the main engine of Nya. It simply calls the Actions from the Services either when going through
+the Plan's steps, or when calling nya.trigger() or nya.trigger_all(). The Event Bus receives the Services and 
+registers them. Then it emits the events whenever called. 
+ */
 use std::collections::HashMap;
 use std::sync::Arc;
 use crate::payload::Payload;
