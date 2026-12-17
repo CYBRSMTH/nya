@@ -4,15 +4,16 @@ use serde_json::Value;
 pub struct BaseNodeConfig {
   pub host: String,
   pub user: String,
-  pub ssh_key_path: String,
+  pub ssh_private_key_file: String,
 }
 
 impl BaseNodeConfig {
   pub fn new(value: Value) -> Self {
     Self { 
-    host: value.get("host").and_then(|v| v.as_str()).unwrap_or("unknown").to_string(),
-    user: value.get("user").and_then(|v| v.as_str()).unwrap_or("unknown").to_string(),
-    ssh_key_path: value.get("ssh_private_key_file").and_then(|v| v.as_str()).unwrap_or("unknown").to_string(), }
+      host: value.get("host").and_then(|v| v.as_str()).unwrap_or("unknown").to_string(),
+      user: value.get("user").and_then(|v| v.as_str()).unwrap_or("unknown").to_string(),
+      ssh_private_key_file: value.get("ssh_private_key_file").and_then(|v| v.as_str()).unwrap_or("unknown").to_string(), 
+    }
   }
 }
 

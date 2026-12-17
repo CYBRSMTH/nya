@@ -131,8 +131,8 @@ pub async fn register_node(nya: Nya, payload: Payload) {
 pub async fn setup_bind9(nya: Nya, payload: Payload) {
   let session: Arc<Session> = payload.take::<Arc<Session>>().unwrap();
 
-  let control_plane: Value = nya.get("nya.control_plane").await;
-  let control_plane_vars: Value = nya.get("nya.control_plane.vars").await;
+  let control_plane: Value = nya.get("control_plane").await;
+  let control_plane_vars: Value = nya.get("control_plane_vars").await;
   let control_plane_ip: &str = control_plane.get("host").unwrap().as_str().unwrap_or("");
   let network_cidr_value= nya.get("network_cidr").await;
   let network_cidr = network_cidr_value.as_str().unwrap_or("");
@@ -246,7 +246,7 @@ pub async fn setup_helm(_: Nya, payload: Payload) {
 
 pub async fn setup_tls(nya: Nya, payload: Payload) {
   let session: Arc<Session> = payload.take::<Arc<Session>>().unwrap();
-  let domain_name: Value = nya.get("nya.control_plane.vars").await;
+  let domain_name: Value = nya.get("control_plane_vars").await;
   let domain_name_str: &str = domain_name.get("domain_name").unwrap().as_str().unwrap_or("");
   let tls_context = TLSScriptContext {
     domain: domain_name_str.to_string(),
@@ -273,7 +273,7 @@ pub async fn on_build_complete(nya: Nya, _: Payload) {
   ).await.unwrap();
   nya.set("ingress_ip", ingress_ip.trim()).await;
 
-  let control_plane_vars: Value = nya.get("nya.control_plane.vars").await;
+  let control_plane_vars: Value = nya.get("control_plane_vars").await;
   let network_cidr_value= nya.get("network_cidr").await;
   let network_cidr = network_cidr_value.as_str().unwrap_or("");
   let domain_name: &str = control_plane_vars.get("domain_name").unwrap().as_str().unwrap_or("");

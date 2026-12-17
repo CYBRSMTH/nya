@@ -156,7 +156,7 @@ async fn push_image(image_name: &str, nya: Nya) {
 }
 
 async fn copy_values(ctx: &PackContext, nya: Nya) {
-    let control_plane = nya.get("nya.control_plane").await;
+    let control_plane = nya.get("control_plane").await;
     let host = control_plane["host"].as_str().unwrap();
     let user = control_plane["user"].as_str().unwrap();
     let ssh_key = control_plane["ssh_private_key_file"].as_str().unwrap();
@@ -176,8 +176,8 @@ async fn copy_values(ctx: &PackContext, nya: Nya) {
 }
 
 async fn helm_deploy(ctx: &PackContext, nya: Nya) {
-    let base_vars = nya.get("nya.control_plane.vars").await;
-    let control_plane = nya.get("nya.control_plane").await;
+    let base_vars = nya.get("control_plane_vars").await;
+    let control_plane = nya.get("control_plane").await;
     let registry_host_value = nya.get("nya.registry_host").await;
     
     let host = control_plane["host"].as_str().unwrap();

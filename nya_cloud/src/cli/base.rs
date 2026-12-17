@@ -1,44 +1,13 @@
-use crate::cli::utils::{verify_base_config, ConfigStatus};
 use crate::runner::run_nya_command;
-use anyhow::{bail, Result};
-use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use anyhow:: Result;
+use crate::config::{Base, NyaCloudConfig};
 
-#[derive(Debug, Serialize, Deserialize)]
-struct BaseCommandPayload {
-  base_config_path: String,
-}
-
-pub async fn build(config: Option<PathBuf>) -> Result<()> {
-  let input_path = verify_base_config(config);
-  let path = match input_path {
-    ConfigStatus::Exists(path) => path,
-    ConfigStatus::Missing(result) => {
-      bail!("No config found at {}. Please create a config file to proceed.", result.0.display());
-    },
-  };
-  let base_command_payload = get_base_command_payload(path.clone())?;
-  run_nya_command("base:build", vec![path], Some(base_command_payload)).await?;
+pub async fn build(config: Base) -> Result<()> {
+  run_nya_command("base:build", vec![config.to_value()?], None).await?;
   Ok(())
 }
 
-pub async fn destroy(config: Option<PathBuf>) -> Result<()> {
-  let valid_path = verify_base_config(config);
-  let path = match valid_path {
-    ConfigStatus::Exists(path) => path,
-    ConfigStatus::Missing(result) => {
-      bail!("No config found at {}. Please create a config file to proceed.", result.0.display());
-    }
-  };
-  let base_command_payload = get_base_command_payload(path.clone())?;
-  run_nya_command("base:destroy", vec![path], Some(base_command_payload)).await?;
+pub async fn destroy(config: Base) -> Result<()> {
+  run_nya_command("base:destroy", vec![config.to_value()?], None).await?;
   Ok(())
-}
-
-fn get_base_command_payload(base_path: PathBuf) -> Result<String> {
-  let base_path_string = base_path.to_str().unwrap().to_string();
-  let base_command_payload = BaseCommandPayload {
-    base_config_path: base_path_string,
-  };
-  Ok(serde_json::to_string(&base_command_payload)?)
 }

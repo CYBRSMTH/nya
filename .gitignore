@@ -32,3 +32,5 @@ target
 *.vscode*
 *.DS_Store
 *nya_base_config.json
+
+*sandbox/
