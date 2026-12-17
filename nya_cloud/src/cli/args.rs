@@ -1,5 +1,5 @@
-use std::path::PathBuf;
 use clap::{Parser, Subcommand};
+use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[command(name = "nya")]
@@ -20,51 +20,48 @@ pub enum Commands {
   Base {
     #[command(subcommand)]
     command: BaseCommands,
+
+    #[arg(short, long)]
+    config: Option<PathBuf>,
   },
 
   Capsule {
     #[command(subcommand)]
     command: CapsuleCommands,
+
+    #[arg(short, long)]
+    config: Option<PathBuf>,
   },
 
   Pack {
     #[command(subcommand)]
     command: PackCommands,
+
+    #[arg(short, long)]
+    config: Option<PathBuf>,
   },
   
   Ship {
     #[arg(short, long)]
-    config: Option<PathBuf>,
+    base_config: Option<PathBuf>,
 
     #[arg(short, long)]
-    location: Option<PathBuf>,
+    capsule_config: Option<PathBuf>,
   },
 }
 
 #[derive(Subcommand, Debug)]
 pub enum BaseCommands {
-  Build {
-    #[arg(short, long)]
-    config: Option<PathBuf>,
-  },
-  Destroy{
-    #[arg(short, long)]
-    config: Option<PathBuf>,
-  },
+  Build,
+  Destroy
 }
 
 #[derive(Subcommand, Debug)]
 pub enum CapsuleCommands {
-  New {
-    #[arg(short, long)]
-    config: Option<PathBuf>,
-  },
+  New 
 }
 
 #[derive(Subcommand, Debug)]
 pub enum PackCommands {
-  New {
-    #[arg(short, long)]
-    capsule: Option<PathBuf>,
-  },
+  New
 }

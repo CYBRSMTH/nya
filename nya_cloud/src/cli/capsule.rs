@@ -1,11 +1,11 @@
-use std::{fs, path::PathBuf};
+use crate::cli::pack::Pack;
 use colored::*;
 use inquire::Text;
 use serde::Serialize;
-use serde_json::Value;
-use crate::defaults;
-use crate::cli::pack::Pack;
-use crate::cli::utils::{ConfigStatus, verify_capsule};
+use std::{fs, path::PathBuf};
+
+use crate::config::resolve_capsule_config_path;
+use anyhow::{bail, Result};
 
 #[derive(Serialize, Debug)]
 pub struct CapsuleData {
@@ -20,42 +20,27 @@ pub struct Capsule {
   packs: Vec<Pack>,
 }
 
-enum CreateNewCapsuleResult {
-    Success(PathBuf),
-    Error(String),
-}
-
-pub fn new(user_input: Option<PathBuf>) {
-  let file_path = verify_capsule(user_input);
-  match file_path {
-    ConfigStatus::Exists(path) => {
-      println!("{}", "Cannot create a new Capsule, a nya.json file already exists!".red());
-      println!("Location: {}", path.display());
-      println!("You can input a different path by running {}", "nya init -o your_path_here".purple());
-      println!("Otherwise, remove the existing file first.");
-    },
-    ConfigStatus::Missing(result) => {
-      let result = create_new_capsule_file(result.0);
-      match result {
-        CreateNewCapsuleResult::Success(path) => {
-          println!("Created new Capsule file at: {}", path.display());
-        },
-        CreateNewCapsuleResult::Error(error) => {
-          eprintln!("{}", error);
-        }
-      }
-    }
+pub fn new(input: Option<PathBuf>) -> Result<()> {
+  let file_path = resolve_capsule_config_path(input)?;
+  if file_path.exists() {
+    println!("{}", "Cannot create a new Capsule, a nya_capsule.json file already exists!".red());
+    println!("Location: {}", file_path.display());
+    println!("You can input a different path by running {}", "nya init -o your_path_here".purple());
+    println!("Otherwise, remove the existing file first.");
+    return Ok(());
   }
+
+  Ok(create_new_capsule_file(file_path)?)
 }
 
-fn create_new_capsule_file(output_path: PathBuf) -> CreateNewCapsuleResult {
-  let name = Text::new("What do you want to call this capsule?")
+fn create_new_capsule_file(output_path: PathBuf) -> Result<()> {
+  let name_result = Text::new("What do you want to call this capsule?")
       .prompt();
-  let name = match name {
-        Ok(name) => name.to_lowercase().replace(" ", "-"),
-        Err(e) => return CreateNewCapsuleResult::Error(format!("Failed to read capsule name: {}", e)),
-    };
-  
+  if name_result.is_err() {
+        bail!("Failed to read capsule name: {}", name_result.unwrap_err());
+  };
+
+  let name = name_result?.to_lowercase().replace(" ", "-");
   let capsule: CapsuleData = CapsuleData {
     capsule: Capsule {
         name,
@@ -66,36 +51,15 @@ fn create_new_capsule_file(output_path: PathBuf) -> CreateNewCapsuleResult {
   };
 
   let capsule_string_result = serde_json::to_string_pretty(&capsule);
-  let capsule_string = match capsule_string_result {
-    Ok(c) => c,
-    Err(e) => {
-      return CreateNewCapsuleResult::Error(e.to_string())
-    }
-  };
-    
-  let file_path = get_capsule_path(output_path);
+  if capsule_string_result.is_err() {
+    bail!("Failed to serialize capsule data: {}", capsule_string_result.unwrap_err())
+  }
 
-  if let Some(parent) = file_path.parent() {
+  if let Some(parent) = output_path.parent() {
       fs::create_dir_all(parent).expect("Failed to create directories");
   }
 
-  fs::write(&file_path, capsule_string).expect("Failed to write capsule file");
-
-  CreateNewCapsuleResult::Success(file_path)
-
-}
-
-fn get_capsule_path(path: PathBuf) -> PathBuf {
-  if path.display().to_string().contains(".nya/nya.json") {
-    return path;
-  }
-
-  let full_path = path.join(defaults::CAPSULE_DEFAULT_FILE_DIR_AND_NAME);
-  full_path
-}
-
-pub fn read_capsule_file(path: PathBuf) -> Option<Value> {
-  let file_path = get_capsule_path(path);
-  let content = fs::read_to_string(file_path).ok()?;
-  serde_json::from_str(&content).ok()
+  fs::write(&output_path, capsule_string_result?).expect("Failed to write capsule file");
+  println!("Created new Capsule file at: {}", output_path.display());
+  Ok(())
 }

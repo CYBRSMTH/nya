@@ -24,7 +24,7 @@ pub async fn setup_ingress(nya: Nya, _: Payload) {
   let node_configs: BaseNodeConfig = get_control_plane_config(nya.clone()).await;
   let session: Session = create_ssh_session(&node_configs).await;
 
-  let control_plane_vars: Value = nya.get("nya.control_plane.vars").await;
+  let control_plane_vars: Value = nya.get("control_plane_vars").await;
   let domain: String = control_plane_vars.get("domain_name").and_then(|v| v.as_str()).unwrap_or("").to_string();
   let metallb_ip_range: String = control_plane_vars.get("metallb_ip_range").and_then(|v| v.as_str()).unwrap_or("").to_string();
   let secret_name: String = control_plane_vars.get("secret_name").and_then(|v| v.as_str()).unwrap_or("").to_string();

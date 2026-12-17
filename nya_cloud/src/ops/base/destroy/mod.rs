@@ -44,7 +44,7 @@ async fn destroy_action(nya: Nya, _: Payload) {
   // Control plane teardown in dependency order — blocking, single session
   let control_plane_config: BaseNodeConfig = utils::get_control_plane_config(nya.clone()).await;
   let session = create_ssh_session(&control_plane_config).await;
-  let control_plane_vars: Value = nya.get("nya.control_plane.vars").await;
+  let control_plane_vars: Value = nya.get("control_plane_vars").await;
   
   println!("Removing ingress...");
   remove_ingress(&session, &control_plane_vars).await;
